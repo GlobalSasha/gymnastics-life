@@ -3,58 +3,60 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0c1926">
+<meta name="theme-color" content="#201936">
 <title>Моя гимнастическая жизнь</title>
 <link rel="icon" href="data:,">
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#0c1926;color:white;font:16px/1.5 system-ui,sans-serif;overflow:hidden}
+body{margin:0;background:#201936;color:white;font:16px/1.5 system-ui,sans-serif;overflow:hidden}
 main{width:100vw;height:100dvh;display:grid;place-items:center}
 canvas{display:block;width:min(100vw,177.77778dvh);height:min(56.25vw,100dvh);outline:0;touch-action:none}
-#load{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at 48% 0,#1b4557,transparent 72%),#0c1926}
+#load{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at 48% 0,#664475,transparent 68%),linear-gradient(150deg,#342654,#171029)}
 #load[hidden]{display:none}
 section{width:min(85vw,540px);text-align:center}
-svg{width:82px;color:#7ce6ca}
+svg{width:82px;color:#ffd690}
 h1{font-size:clamp(24px,4vw,36px);line-height:1.16;letter-spacing:-.03em}
-progress{width:74%;height:6px;border:0;border-radius:4px;overflow:hidden;accent-color:#7ce6ca}
-progress::-webkit-progress-bar{background:#365266}
-progress::-webkit-progress-value{background:#7ce6ca}
-p{color:#c3d6e5;font-variant-numeric:tabular-nums}
-button{color:#0c1926;background:#7ce6ca;border:0;border-radius:12px;padding:12px 24px;font:inherit;cursor:pointer}
+#load h1{font:italic 600 clamp(28px,min(6vw,7.8dvh),50px)/1.05 Georgia,serif;text-wrap:balance;margin:.48em auto .6em;text-shadow:0 3px 15px #16102a66}
+#load svg{width:min(20vw,14dvh,112px);filter:drop-shadow(0 0 16px #f7ae7b55)}
+progress{width:74%;height:6px;border:0;border-radius:4px;overflow:hidden;accent-color:#ffd690}
+progress::-webkit-progress-bar{background:#523f6c}
+progress::-webkit-progress-value{background:linear-gradient(90deg,#ff9d90,#ffdf94)}
+p{color:#e7ddfa;font-variant-numeric:tabular-nums}
+button{color:#201936;background:#ffd690;border:0;border-radius:12px;padding:12px 24px;font:inherit;cursor:pointer}
 [hidden]{display:none!important}
 #pad{display:none}
-#full{position:fixed;top:45%;left:10px;display:grid;place-items:center;min-height:44px;width:44px;background:#0d2236cc;color:#acffe6;padding:0;border:1px solid #d6f7ff66;border-radius:14px;opacity:.65}
+#full{position:fixed;top:45%;left:10px;display:grid;place-items:center;min-height:44px;width:44px;background:#211939d9;color:#ffdb9a;padding:0;border:1px solid #e4caff65;border-radius:14px;opacity:.65}
 #full:hover,#full:focus-visible,.touch #full{opacity:1}
 .touch{--left:max(12px,env(safe-area-inset-left));--right:max(12px,env(safe-area-inset-right));--bottom:max(10px,env(safe-area-inset-bottom));--tap:clamp(46px,14dvh,64px);overscroll-behavior:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
 .touch main{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);container-type:size}
 .touch canvas{width:min(100cqw,177.77778cqh);height:min(56.25cqw,100cqh)}
 .touch #pad{display:block;position:fixed;inset:0;pointer-events:none}
-#pad button,#stick,.touch #full{display:flex;position:absolute;align-items:center;justify-content:center;gap:6px;min-width:var(--tap);height:var(--tap);padding:0 12px;background:#0d2236ec;color:#fff;border:1px solid #d6f7ff66;border-radius:22px;box-shadow:0 3px 8px #06182833;pointer-events:auto;font:650 clamp(13px,3.8dvh,17px)/1 system-ui;touch-action:none;-webkit-tap-highlight-color:transparent}
-#pad small{font-size:.8em;color:#abf4dd}
+#pad button,#stick,.touch #full{display:flex;position:absolute;align-items:center;justify-content:center;gap:6px;min-width:var(--tap);height:var(--tap);padding:0 12px;background:#241c3bf5;color:#fff;border:1px solid #e4caff65;border-radius:22px;box-shadow:0 3px 8px #140d2990;pointer-events:auto;font:650 clamp(13px,3.8dvh,17px)/1 system-ui;touch-action:none;-webkit-tap-highlight-color:transparent}
+#pad small{font-size:.8em;color:#ffd18a}
 #pad button.held small{color:inherit}
 #pad [data-key=W],#pad [data-key=S],#pad [data-key=E],#pad [data-key=Enter],#pad [data-key=N],#pad [data-key=F]{right:var(--right);bottom:var(--bottom);min-width:clamp(108px,15vw,146px)}
 #pad [data-key=W],#pad[data-panel=walk] [data-key=F],#pad [data-key=N]{bottom:calc(var(--bottom) + var(--tap) + 8px)}
 #pad [data-key=A],#pad [data-key=D]{bottom:var(--bottom);left:var(--left);padding:0 6px;font-size:23px}
 #pad [data-key=D]{left:calc(var(--left) + var(--tap) + 8px)}
 #pad [data-key=Space]{left:var(--left);bottom:calc(var(--bottom) + var(--tap) + 8px);min-width:calc(2 * var(--tap) + 8px)}
-#pad [data-key=Space],#pad [data-key=E],#pad [data-key=Enter]{background:#abf4dd;color:#092739}
+#pad [data-key=Space],#pad [data-key=E],#pad [data-key=Enter]{background:#ffd18a;color:#261c35}
 #pad[data-phase=transfer] [data-key=Space],#pad[data-phase=release] [data-key=Space]{background:#53ffc4;box-shadow:0 0 0 3px white}
 #pad [data-key=V],#pad [data-key=Escape]{right:var(--right);top:calc(15dvh + env(safe-area-inset-top));height:44px;font-size:13px;border-radius:17px}
 #pad[data-panel=walk] [data-key=Escape]{left:var(--left);right:auto}
 #pad button.held,#full:active{color:#08202d;background:#fff;box-shadow:0 0 0 3px #4bdcbb;transform:scale(.97)}
-#stick{bottom:calc(var(--bottom) + 10dvh);left:var(--left);height:clamp(88px,26dvh,126px);aspect-ratio:1;border-radius:50%;background:#10263866;border:2px solid #fffc}
-#stick i{display:block;width:40px;height:40px;border-radius:50%;background:#acffe6;border:2px solid white;box-shadow:0 2px 6px #081c3280;pointer-events:none}
-.touch #full{position:fixed;left:var(--left);top:45%;height:44px;min-width:44px;padding:10px;background:#0d2236b8;border-radius:16px}
+#stick{bottom:calc(var(--bottom) + 10dvh);left:var(--left);height:clamp(88px,26dvh,126px);aspect-ratio:1;border-radius:50%;background:#36245183;border:2px solid #fffc}
+#stick i{display:block;width:40px;height:40px;border-radius:50%;background:#ffdb9a;border:2px solid white;box-shadow:0 2px 6px #081c3280;pointer-events:none}
+.touch #full{position:fixed;left:var(--left);top:45%;height:44px;min-width:44px;padding:10px;background:#261b3ed8;border-radius:16px}
 #full svg{width:20px}
 
-#rotate{position:fixed;inset:0;background:#0c1926;display:grid;place-items:center;z-index:3}
+#rotate{position:fixed;inset:0;background:#201936;display:grid;place-items:center;z-index:3}
 #rotate svg{width:64px}
 #load{z-index:2}
 @media (orientation:portrait){.touch #pad,.touch #full{display:none}}
 @media (max-height:360px){#load svg{width:48px}#load h1{font-size:23px;margin:6px 0}#load p{margin:8px 0}}
 #pad [data-key=Space]:before{content:'●';font-size:.85em}
 #pad [data-key=Enter]{bottom:calc(var(--bottom) + var(--tap) + 8px)}
-#pad[data-phase=in] [data-key=E],#pad[data-phase=out] [data-key=E]{background:#102638ed;color:white}
+#pad[data-phase=in] [data-key=E],#pad[data-phase=out] [data-key=E]{background:#261b3ef0;color:white}
 #pad[data-phase=opening] [data-key=E]{opacity:.75}
 #pad[data-panel=walk] #stick{max-height:calc(40dvh - 26px)}
 @media(max-height:310px){.touch #full{top:39%}#pad[data-panel=walk] [data-key=Escape]{top:10%}#pad[data-panel=walk] #stick{bottom:var(--bottom)}}
@@ -63,7 +65,7 @@ button{color:#0c1926;background:#7ce6ca;border:0;border-radius:12px;padding:12px
 <body>
 <main><canvas id="game" width="1920" height="1080" tabindex="0" aria-label="Моя гимнастическая жизнь"></canvas></main>
 <div id="load"><section>
-<svg viewBox="0 0 100 80" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="69" cy="21" r="6"/><path d="M7 68H93M48 62L44 36 61 26 88 34M44 36L12 21M60 26L37 12"/></svg>
+<svg viewBox="0 0 100 80" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" stroke="none" d="M22 35q0 9 8 10-8 1-8 10 0-9-8-10 8-1 8-10M87 3q0 8 6 9-6 1-6 9 0-8-6-9 6-1 6-9"/><circle cx="69" cy="21" r="6"/><path d="M7 68H93M48 62L44 36 61 26 88 34M44 36L12 21M60 26L37 12"/></svg>
 <h1>Моя гимнастическая жизнь</h1>
 <progress max="1" value="0"></progress>
 <p role="status">Загружаем игру…</p>
@@ -293,10 +295,10 @@ const landscapeWidth=Math.min(Math.max(screen.width,screen.height),Math.min(scre
 const pixelRatio=window.gymTouch?Math.min(devicePixelRatio,1280/Math.max(1,Math.ceil(landscapeWidth))):
   Math.min(devicePixelRatio,1920/canvas.clientWidth);
 const loader=document.createElement('script');
-loader.src='Build/Web.loader.js';
+loader.src='Build/Web.loader.js?v=9ba8ffed6654';
 loader.onerror=()=>fail('Unity loader unavailable');
 loader.onload=()=>createUnityInstance(canvas,{
-  dataUrl:'Build/Web.data',frameworkUrl:'Build/Web.framework.js',codeUrl:'Build/Web.wasm',
+  dataUrl:'Build/Web.data?v=f201f495ee29',frameworkUrl:'Build/Web.framework.js?v=3407772197a4',codeUrl:'Build/Web.wasm?v=2a22c4ad18ff',
   streamingAssetsUrl:'StreamingAssets',companyName:'Sofia Cozy Games',productName:document.title,
   productVersion:'0.2.0',devicePixelRatio:pixelRatio,
   showBanner:(message,type)=>type==='error'?fail(message):console.warn(message)
