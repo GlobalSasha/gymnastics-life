@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="ru" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0c1926">
+<title>Моя гимнастическая жизнь</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0c1926;color:white;font:16px/1.5 system-ui,sans-serif;overflow:hidden}
+main{width:100vw;height:100dvh;display:grid;place-items:center}
+canvas{display:block;width:min(100vw,177.77778dvh);height:min(56.25vw,100dvh);outline:0;touch-action:none}
+#load{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at 48% 0,#1b4557,transparent 72%),#0c1926}
+#load[hidden]{display:none}
+section{width:min(85vw,540px);text-align:center}
+svg{width:82px;color:#7ce6ca}
+h1{font-size:clamp(24px,4vw,36px);line-height:1.16;letter-spacing:-.03em}
+progress{width:74%;height:6px;border:0;border-radius:4px;overflow:hidden;accent-color:#7ce6ca}
+progress::-webkit-progress-bar{background:#365266}
+progress::-webkit-progress-value{background:#7ce6ca}
+p{color:#c3d6e5;font-variant-numeric:tabular-nums}
+button{color:#0c1926;background:#7ce6ca;border:0;border-radius:12px;padding:12px 24px;font:inherit;cursor:pointer}
+[hidden]{display:none!important}
+#pad{display:none}
+#full{position:fixed;top:45%;left:10px;display:grid;place-items:center;min-height:44px;width:44px;background:#0d2236cc;color:#acffe6;padding:0;border:1px solid #d6f7ff66;border-radius:14px;opacity:.65}
+#full:hover,#full:focus-visible,.touch #full{opacity:1}
+.touch{--left:max(12px,env(safe-area-inset-left));--right:max(12px,env(safe-area-inset-right));--bottom:max(10px,env(safe-area-inset-bottom));--tap:clamp(46px,14dvh,64px);overscroll-behavior:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
+.touch main{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);container-type:size}
+.touch canvas{width:min(100cqw,177.77778cqh);height:min(56.25cqw,100cqh)}
+.touch #pad{display:block;position:fixed;inset:0;pointer-events:none}
+#pad button,#stick,.touch #full{display:flex;position:absolute;align-items:center;justify-content:center;gap:6px;min-width:var(--tap);height:var(--tap);padding:0 12px;background:#0d2236ec;color:#fff;border:1px solid #d6f7ff66;border-radius:22px;box-shadow:0 3px 8px #06182833;pointer-events:auto;font:650 clamp(13px,3.8dvh,17px)/1 system-ui;touch-action:none;-webkit-tap-highlight-color:transparent}
+#pad small{font-size:.8em;color:#abf4dd}
+#pad button.held small{color:inherit}
+#pad [data-key=W],#pad [data-key=S],#pad [data-key=E],#pad [data-key=Enter],#pad [data-key=N],#pad [data-key=F]{right:var(--right);bottom:var(--bottom);min-width:clamp(108px,15vw,146px)}
+#pad [data-key=W],#pad[data-panel=walk] [data-key=F],#pad [data-key=N]{bottom:calc(var(--bottom) + var(--tap) + 8px)}
+#pad [data-key=A],#pad [data-key=D]{bottom:var(--bottom);left:var(--left);padding:0 6px;font-size:23px}
+#pad [data-key=D]{left:calc(var(--left) + var(--tap) + 8px)}
+#pad [data-key=Space]{left:var(--left);bottom:calc(var(--bottom) + var(--tap) + 8px);min-width:calc(2 * var(--tap) + 8px)}
+#pad [data-key=Space],#pad [data-key=E],#pad [data-key=Enter]{background:#abf4dd;color:#092739}
+#pad[data-phase=transfer] [data-key=Space],#pad[data-phase=release] [data-key=Space]{background:#53ffc4;box-shadow:0 0 0 3px white}
+#pad [data-key=V],#pad [data-key=Escape]{right:var(--right);top:calc(15dvh + env(safe-area-inset-top));height:44px;font-size:13px;border-radius:17px}
+#pad[data-panel=walk] [data-key=Escape]{left:var(--left);right:auto}
+#pad button.held,#full:active{color:#08202d;background:#fff;box-shadow:0 0 0 3px #4bdcbb;transform:scale(.97)}
+#stick{bottom:calc(var(--bottom) + 10dvh);left:var(--left);height:clamp(88px,26dvh,126px);aspect-ratio:1;border-radius:50%;background:#10263866;border:2px solid #fffc}
+#stick i{display:block;width:40px;height:40px;border-radius:50%;background:#acffe6;border:2px solid white;box-shadow:0 2px 6px #081c3280;pointer-events:none}
+.touch #full{position:fixed;left:var(--left);top:45%;height:44px;min-width:44px;padding:10px;background:#0d2236b8;border-radius:16px}
+#full svg{width:20px}
+
+#rotate{position:fixed;inset:0;background:#0c1926;display:grid;place-items:center;z-index:3}
+#rotate svg{width:64px}
+#load{z-index:2}
+@media (orientation:portrait){.touch #pad,.touch #full{display:none}}
+@media (max-height:360px){#load svg{width:48px}#load h1{font-size:23px;margin:6px 0}#load p{margin:8px 0}}
+#pad [data-key=Space]:before{content:'●';font-size:.85em}
+#pad [data-key=Enter]{bottom:calc(var(--bottom) + var(--tap) + 8px)}
+#pad[data-phase=in] [data-key=E],#pad[data-phase=out] [data-key=E]{background:#102638ed;color:white}
+#pad[data-phase=opening] [data-key=E]{opacity:.75}
+#pad[data-panel=walk] #stick{max-height:calc(40dvh - 26px)}
+@media(max-height:310px){.touch #full{top:39%}#pad[data-panel=walk] [data-key=Escape]{top:10%}#pad[data-panel=walk] #stick{bottom:var(--bottom)}}
+</style>
+</head>
+<body>
+<main><canvas id="game" width="1920" height="1080" tabindex="0" aria-label="Моя гимнастическая жизнь"></canvas></main>
+<div id="load"><section>
+<svg viewBox="0 0 100 80" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="69" cy="21" r="6"/><path d="M7 68H93M48 62L44 36 61 26 88 34M44 36L12 21M60 26L37 12"/></svg>
+<h1>Моя гимнастическая жизнь</h1>
+<progress max="1" value="0"></progress>
+<p role="status">Загружаем игру…</p>
+<button hidden onclick="location.reload()">Попробовать снова</button>
+</section></div>
+<div id="pad" aria-label="Управление">
+  <div id="stick" hidden aria-label="Движение"><i></i></div>
+  <button hidden data-key="A" aria-label="Влево"><span></span></button>
+  <button hidden data-key="D" aria-label="Вправо"><span></span></button>
+  <button hidden data-key="W"><span></span><small aria-hidden="true">▲</small></button>
+  <button hidden data-key="S"><span></span><small aria-hidden="true">▼</small></button>
+  <button hidden data-key="Space"><span></span></button>
+  <button hidden data-key="V"><span></span></button>
+  <button hidden data-key="Enter"><span></span></button>
+  <button hidden data-key="E"><span></span></button>
+  <button hidden data-key="F"><span></span></button>
+  <button hidden data-key="N"><span></span></button>
+  <button hidden data-key="Escape"><span></span></button>
+</div>
+<button id="full"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15"/></svg></button>
+<div id="rotate" hidden><section>
+  <svg viewBox="0 0 72 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="24" width="58" height="32" rx="6"/><path d="M56 37v6M20 14Q36 -3 53 14M43 14H53V4"/></svg>
+  <h1>Поверни телефон</h1>
+  <p>Держи экран горизонтально, чтобы видеть весь зал и управлять двумя руками.</p>
+  <button>На весь экран</button>
+</section></div>
+<script>
+// The same Unity player and keyboard bindings run on desktop and phone.
+// Keep each pointer captured until release, including when a phase changes.
+(() => {
+  // Power source is local to the page. A phone always keeps the 60 FPS ceiling.
+  if (navigator.getBattery) {
+    navigator.getBattery().then(battery => {
+      const updatePower = () => { window.gymOnBattery = !battery.charging; };
+      updatePower();
+      battery.addEventListener('chargingchange', updatePower);
+    }).catch(() => {}); // The browser can withhold access.
+  }
+  const touch=matchMedia('(pointer:coarse)').matches ||
+    (/Android|iPhone|iPad/i.test(navigator.userAgent) && navigator.maxTouchPoints>0);
+  const root = document.documentElement;
+  const game = document.querySelector('#game');
+  const pad = document.querySelector('#pad');
+  const full = document.querySelector('#full');
+  const rotate = document.querySelector('#rotate');
+  const portrait = matchMedia('(orientation:portrait)');
+  function updateOrientation() {
+
+    rotate.hidden=!touch || !portrait.matches;
+    full.hidden=(touch && portrait.matches) || !document.fullscreenEnabled;
+    full.setAttribute('aria-label',document.fullscreenElement?'Выйти из полноэкранного режима':'На весь экран');
+    full.title=full.getAttribute('aria-label');
+    full.querySelector('path').setAttribute('d',document.fullscreenElement?'M9 3V9H3M21 9H15V3M15 21V15H21M3 15H9V21':'M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15');
+  }
+  async function expand() {
+    try {
+      if (!document.fullscreenElement) await root.requestFullscreen({navigationUI:'hide'});
+      if (touch) await screen.orientation?.lock?.('landscape');
+    } catch { rotate.querySelector('p').textContent='Включи автоповорот и поверни телефон горизонтально.'; }
+    game.focus({preventScroll:true});
+  }
+  rotate.querySelector('button').hidden=!document.fullscreenEnabled;
+  rotate.querySelector('button').onclick=expand;
+  // Fullscreen the entire page so the controls stay above Unity's canvas.
+  window.gymFullscreen=enabled=>{
+    if (enabled) return expand();
+    if (document.fullscreenElement) document.exitFullscreen().catch(updateOrientation);
+    game.focus({preventScroll:true});
+  };
+  full.onclick=()=>window.gymFullscreen(!document.fullscreenElement);
+  portrait.addEventListener('change',updateOrientation);
+  document.addEventListener('fullscreenchange',updateOrientation);
+  updateOrientation();
+
+  if (!touch) return;
+  portrait.addEventListener('change',reset);
+  document.addEventListener('fullscreenchange',reset);
+  root.classList.add('touch');
+  game.width = 1280;
+  game.height = 720;
+  const keys = new Map(), fingers = new Map();
+  const buttons = Object.fromEntries([...pad.querySelectorAll('button')].map(b=>[b.dataset.key,b]));
+  const special = {Space:[' ',32], Escape:['Escape',27], Enter:['Enter',13]};
+  // A fast tap can start and end between two Unity input samples.
+  // Keep the down edge through one frame, without delaying a normal hold.
+  const fresh=new Set(), pending=new Set();
+  function press(key) {
+    if (pending.delete(key)) emit(key,false);
+    fresh.add(key);
+    emit(key,true);
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      fresh.delete(key);
+      if (pending.delete(key)) emit(key,false);
+    }));
+  }
+  function emit(code, down) {
+    const [key,keyCode] = special[code] || [code.toLowerCase(), code.charCodeAt(0)];
+    game.dispatchEvent(new KeyboardEvent(down?'keydown':'keyup', {
+      key, code:special[code]?code:'Key'+code, keyCode, which:keyCode, bubbles:true, cancelable:true
+    }));
+  }
+  function change(id, next) {
+    const previous = fingers.get(id) || [];
+    for (const k of previous) if (!next.includes(k)) {
+      const count = keys.get(k)-1;
+      if (count) keys.set(k,count);
+      else {
+        keys.delete(k);
+        buttons[k]?.classList.remove('held');
+        if (fresh.has(k)) pending.add(k); else emit(k,false);
+      }
+    }
+    for (const k of next) if (!previous.includes(k)) {
+      if (!keys.has(k)) { buttons[k]?.classList.add('held'); press(k); }
+      keys.set(k,(keys.get(k)||0)+1);
+    }
+    if (next.length) fingers.set(id,next);
+    else fingers.delete(id);
+  }
+  const stick = document.querySelector('#stick');
+  function center() { stick.firstElementChild.style.transform=''; }
+  function reset() {
+    for (const id of fingers.keys()) change(id,[]);
+    for (const key of pending) emit(key,false);
+    pending.clear(); fresh.clear();
+    center();
+  }
+  function steer(e) {
+    const r=stick.getBoundingClientRect();
+    const x=(e.clientX-r.left)/r.width*2-1, y=(e.clientY-r.top)/r.height*2-1;
+    const length=Math.hypot(x,y), scale=26/Math.max(1,length);
+    stick.firstElementChild.style.transform='translate('+x*scale+'px,'+y*scale+'px)';
+    const next=[];
+    if (length>.20) {
+      if (Math.abs(x)/length>.38) next.push(x<0?'A':'D');
+      if (Math.abs(y)/length>.38) next.push(y<0?'W':'S');
+    }
+    change(e.pointerId,next);
+  }
+  pad.addEventListener('pointerdown', e=>{
+    const b=e.target.closest('button,#stick');
+    if (!b || b.hidden || b.disabled || e.button!==0) return;
+    e.preventDefault();
+    game.focus({preventScroll:true});
+    b.setPointerCapture(e.pointerId);
+    if (b===stick) steer(e);
+    else change(e.pointerId,[b.dataset.key]);
+  });
+  stick.addEventListener('pointermove', e=>{ if(stick.hasPointerCapture(e.pointerId)) steer(e); });
+  for (const name of ['pointerup','lostpointercapture','pointercancel']) pad.addEventListener(name,e=>{
+    change(e.pointerId,[]);
+    if (e.target===stick) center();
+  });
+  for (const name of ['blur','pagehide']) window.addEventListener(name,reset);
+  document.addEventListener('visibilitychange',reset);
+  pad.addEventListener('contextmenu',e=>e.preventDefault());
+  pad.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
+
+  let panel='';
+  function show(next,phase) {
+    if (panel!==next) reset();
+    panel=next;
+    pad.dataset.panel=panel;
+    pad.dataset.phase=phase;
+    const walk=panel==='walk';
+    const layout={};
+    if (walk) {
+      if (phase!=='move') layout.E=({door:'Открыть',opening:'Открываю…',out:'Закрыть',in:'Закрыть',start:'Начать',routine:'Начать',diary:'Баллы'})[phase] || 'Действие';
+      if (phase==='out'||phase==='in') layout.Enter=phase==='out'?'Выйти':'Войти';
+      if (phase==='school') layout.F='Говорить';
+      if (phase==='routine'||phase==='diary') layout.N='Мой номер';
+      layout.Escape='Пауза';
+    } else if (panel==='modal') layout.Escape='Назад';
+    else if (panel==='training') layout.Space='Момент';
+    else if (panel!=='menu') {
+      layout.A='←'; layout.D='→';
+      layout.W='Мах'; layout.S='Раскрыть'; layout.Space='Соскок';
+      if (panel==='bars') {
+        layout.V='Камера';
+        if (phase==='transfer') layout.Space='Перелёт';
+        if (phase==='catch') layout.Space='Держи';
+      }
+      if (panel==='pro') { layout.S='Прогиб'; layout.Space=phase==='catch'?'Хват':'Отпустить'; }
+      if (panel==='beam') { layout.W='Шаг / прыжок'; layout.S='Ласточка'; }
+      if (panel==='balance') layout.S='Упор';
+      if (panel==='horse') layout.W='Флэр';
+      if (panel==='bounce') { layout.W='Толчок'; layout.Space='В яму'; }
+      if (panel==='floor' || panel==='vault') {
+        layout.W=phase==='run'?'Разбег':'Тянуть';
+        layout.Space=phase==='run'?(panel==='floor'?'Рондат':'Мостик'):'Толчок';
+      }
+      if (panel==='exercise') {
+        delete layout.S;
+        layout.W='Разгон'; layout.Space='Момент';
+        if (phase==='bars') layout.F='Перехват';
+      }
+      if (phase==='air') {
+        layout.W='Сальто'; layout.S='Раскрыть';
+        if (panel==='rail') layout.Space='Хват';
+        else if (panel==='floor') layout.Space='Связка';
+        else if (panel!=='bounce') delete layout.Space;
+      }
+    }
+    stick.hidden=!walk;
+    for (const [k,b] of Object.entries(buttons)) {
+      b.disabled=k==="E" && phase==="opening";
+      b.hidden=!layout[k];
+      if (!b.hidden) b.firstElementChild.textContent=layout[k];
+    }
+  }
+  window.gymTouch={show,display:()=>portrait.matches?2:1};
+})();
+</script>
+<script>
+const canvas=document.querySelector('canvas'), overlay=document.querySelector('#load'),
+bar=document.querySelector('progress'), statusText=document.querySelector('p');
+canvas.addEventListener('contextmenu', e=>e.preventDefault());
+function fail(message) {
+  console.error(message);
+  overlay.hidden=false;
+  bar.hidden=true;
+  statusText.textContent=location.protocol==='file:'?'Запустите игру через локальный сервер.':'Не удалось запустить игру. Проверьте поддержку WebGL 2 и аппаратное ускорение в браузере.';
+  overlay.querySelector('button').hidden=false;
+}
+// Use the full landscape dimensions even when the phone starts upright.
+const landscapeWidth=Math.min(Math.max(screen.width,screen.height),Math.min(screen.width,screen.height)*16/9);
+const pixelRatio=window.gymTouch?Math.min(devicePixelRatio,1280/Math.max(1,Math.ceil(landscapeWidth))):
+  Math.min(devicePixelRatio,1920/canvas.clientWidth);
+const loader=document.createElement('script');
+loader.src='Build/Web.loader.js';
+loader.onerror=()=>fail('Unity loader unavailable');
+loader.onload=()=>createUnityInstance(canvas,{
+  dataUrl:'Build/Web.data',frameworkUrl:'Build/Web.framework.js',codeUrl:'Build/Web.wasm',
+  streamingAssetsUrl:'StreamingAssets',companyName:'Sofia Cozy Games',productName:document.title,
+  productVersion:'0.2.0',devicePixelRatio:pixelRatio,
+  showBanner:(message,type)=>type==='error'?fail(message):console.warn(message)
+},progress=>{
+  bar.value=progress;
+  statusText.textContent=progress>=.99?'Готовим зал…':'Загружаем игру · '+Math.floor(progress*100)+'%';
+}).then(()=>{overlay.hidden=true;canvas.focus()}).catch(fail);
+document.body.appendChild(loader);
+</script>
+</body></html>
